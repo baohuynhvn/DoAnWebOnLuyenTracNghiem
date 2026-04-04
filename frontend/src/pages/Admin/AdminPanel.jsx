@@ -23,6 +23,11 @@ const AdminPanel = () => {
   const [editCourseTitle, setEditCourseTitle] = useState('');
   const [editCourseDesc, setEditCourseDesc] = useState('');
 
+  // State chỉnh sửa Quiz
+  const [editingQuizId, setEditingQuizId] = useState(null);
+  const [editQuizTitle, setEditQuizTitle] = useState('');
+  const [editQuizCategory, setEditQuizCategory] = useState('');
+
   const config = user ? { headers: { Authorization: `Bearer ${user.token}` } } : {};
 
   const fetchData = async () => {
@@ -56,6 +61,31 @@ const AdminPanel = () => {
       setQuizzes(quizzes.filter(q => q._id !== id));
     } catch (error) {
       alert("Lỗi xoá: " + (error.response?.data?.message || error.message));
+    }
+  };
+
+  const startEditQuiz = (q) => {
+    setEditingQuizId(q._id);
+    setEditQuizTitle(q.title);
+    setEditQuizCategory(q.category || '');
+  };
+
+  const cancelEditQuiz = () => {
+    setEditingQuizId(null);
+    setEditQuizTitle('');
+    setEditQuizCategory('');
+  };
+
+  const handleSaveQuiz = async (id) => {
+    try {
+      const res = await axios.put(`${import.meta.env.VITE_API_URL}/quizzes/${id}`, {
+        title: editQuizTitle,
+        category: editQuizCategory
+      }, config);
+      setQuizzes(quizzes.map(q => q._id === id ? res.data : q));
+      cancelEditQuiz();
+    } catch (error) {
+      alert("Lỗi cập nhật: " + (error.response?.data?.message || error.message));
     }
   };
 
@@ -234,9 +264,14 @@ const AdminPanel = () => {
                     <p style={{ fontWeight: 'bold', color: 'white' }}>{q.title}</p>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{q.category || 'Chưa phân loại'}</p>
                   </div>
-                  <button onClick={() => handleDeleteQuiz(q._id, q.title)} style={btnDeleteStyle}>
-                    <Trash2 size={16} /> Xoá
-                  </button>
+                  <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
+                    <Link to={`/admin/quiz/${q._id}/questions`} style={btnEditStyle}>
+                      <Edit size={16} /> Sửa câu hỏi
+                    </Link>
+                    <button onClick={() => handleDeleteQuiz(q._id, q.title)} style={btnDeleteStyle}>
+                      <Trash2 size={16} /> Xoá
+                    </button>
+                  </div>
                 </div>
               ))
             )}
@@ -278,68 +313,30 @@ const AdminPanel = () => {
               <p style={{ color: 'var(--text-muted)' }}>Chưa có Huy hiệu nào.</p>
             ) : (
               achievements.map(ach => (
-                <div key={ach._id} className="glass-panel" style={{ ...cardStyle, flexDirection: 'column', alignItems: 'stretch' }}>
-                  {editingAchId === ach._id ? (
-                    /* === Chế độ sửa === */
+                <div key={ach._id} className="glass-panel" style={cardStyle}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ width: '45px', height: '45px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, background: 'rgba(251,191,36,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {ach.iconUrl ? (
+                        <img src={getIconSrc(ach.iconUrl)} alt={ach.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        <Award size={22} color="#fbbf24" />
+                      )}
+                    </div>
                     <div>
-                      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '12px' }}>
-                        <div style={{ width: '50px', height: '50px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, background: 'rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {editAchFile ? (
-                            <img src={URL.createObjectURL(editAchFile)} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          ) : ach.iconUrl ? (
-                            <img src={getIconSrc(ach.iconUrl)} alt={ach.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          ) : (
-                            <ImageIcon size={24} color="#fbbf24" />
-                          )}
-                        </div>
-                        <label style={{ ...btnEditStyle, cursor: 'pointer', fontSize: '0.8rem', padding: '6px 10px' }}>
-                          <ImageIcon size={14} /> Đổi ảnh
-                          <input type="file" accept="image/*" onChange={(e) => setEditAchFile(e.target.files[0])} style={{ display: 'none' }} />
-                        </label>
-                      </div>
-                      <input
-                        type="text" value={editAchName} onChange={(e) => setEditAchName(e.target.value)}
-                        style={editInputStyle} placeholder="Tên huy hiệu"
-                      />
-                      <input
-                        type="text" value={editAchDesc} onChange={(e) => setEditAchDesc(e.target.value)}
-                        style={editInputStyle} placeholder="Mô tả"
-                      />
-                      <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
-                        <button onClick={() => handleSaveAchievement(ach._id)} style={btnSaveStyle}>
-                          <Save size={16} /> Lưu
-                        </button>
-                        <button onClick={cancelEditAchievement} style={btnCancelStyle}>
-                          <X size={16} /> Huỷ
-                        </button>
-                      </div>
+                      <p style={{ fontWeight: 'bold', color: '#fbbf24' }}>{ach.name}</p>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        {ach.kpiType === 'streak' ? '🔥' : ach.kpiType === 'exp' ? '⚡' : '📚'} {ach.requiredKpi || '?'} {ach.kpiType || ''} • {ach.earnedByUsers?.length || 0} người đạt
+                      </p>
                     </div>
-                  ) : (
-                    /* === Chế độ xem === */
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '45px', height: '45px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, background: 'rgba(251,191,36,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {ach.iconUrl ? (
-                            <img src={getIconSrc(ach.iconUrl)} alt={ach.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                          ) : (
-                            <Award size={22} color="#fbbf24" />
-                          )}
-                        </div>
-                        <div>
-                          <p style={{ fontWeight: 'bold', color: '#fbbf24' }}>{ach.name}</p>
-                          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{ach.description}</p>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
-                        <button onClick={() => startEditAchievement(ach)} style={btnEditStyle}>
-                          <Edit size={16} /> Sửa
-                        </button>
-                        <button onClick={() => handleDeleteAchievement(ach._id, ach.name)} style={btnDeleteStyle}>
-                          <Trash2 size={16} /> Xoá
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
+                    <Link to={`/admin/achievement/${ach._id}`} style={btnEditStyle}>
+                      <Edit size={16} /> Sửa
+                    </Link>
+                    <button onClick={() => handleDeleteAchievement(ach._id, ach.name)} style={btnDeleteStyle}>
+                      <Trash2 size={16} /> Xoá
+                    </button>
+                  </div>
                 </div>
               ))
             )}
@@ -354,51 +351,26 @@ const AdminPanel = () => {
               <p style={{ color: 'var(--text-muted)' }}>Chưa có Khoá học nào.</p>
             ) : (
               courses.map(c => (
-                <div key={c._id} className="glass-panel" style={{ ...cardStyle, flexDirection: 'column', alignItems: 'stretch' }}>
-                  {editingCourseId === c._id ? (
-                    /* === Chế độ sửa === */
+                <div key={c._id} className="glass-panel" style={cardStyle}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ width: '45px', height: '45px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, background: 'rgba(139,92,246,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <BookOpen size={22} color="#8b5cf6" />
+                    </div>
                     <div>
-                      <input
-                        type="text" value={editCourseTitle} onChange={(e) => setEditCourseTitle(e.target.value)}
-                        style={editInputStyle} placeholder="Tên khoá học"
-                      />
-                      <input
-                        type="text" value={editCourseDesc} onChange={(e) => setEditCourseDesc(e.target.value)}
-                        style={editInputStyle} placeholder="Mô tả"
-                      />
-                      <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
-                        <button onClick={() => handleSaveCourse(c._id)} style={btnSaveStyle}>
-                          <Save size={16} /> Lưu
-                        </button>
-                        <button onClick={cancelEditCourse} style={btnCancelStyle}>
-                          <X size={16} /> Huỷ
-                        </button>
-                      </div>
+                      <p style={{ fontWeight: 'bold', color: '#8b5cf6' }}>{c.title}</p>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        {c.description || 'Không có mô tả'} • {c.quizzes?.length || 0} Quiz, {c.flashcardDecks?.length || 0} Flashcard
+                      </p>
                     </div>
-                  ) : (
-                    /* === Chế độ xem === */
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '45px', height: '45px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, background: 'rgba(139,92,246,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <BookOpen size={22} color="#8b5cf6" />
-                        </div>
-                        <div>
-                          <p style={{ fontWeight: 'bold', color: '#8b5cf6' }}>{c.title}</p>
-                          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                            {c.description || 'Không có mô tả'} • {c.quizzes?.length || 0} Quiz, {c.flashcardDecks?.length || 0} Flashcard
-                          </p>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
-                        <button onClick={() => startEditCourse(c)} style={btnEditStyle}>
-                          <Edit size={16} /> Sửa
-                        </button>
-                        <button onClick={() => handleDeleteCourse(c._id, c.title)} style={btnDeleteStyle}>
-                          <Trash2 size={16} /> Xoá
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
+                    <Link to={`/admin/course/${c._id}`} style={btnEditStyle}>
+                      <Edit size={16} /> Sửa
+                    </Link>
+                    <button onClick={() => handleDeleteCourse(c._id, c.title)} style={btnDeleteStyle}>
+                      <Trash2 size={16} /> Xoá
+                    </button>
+                  </div>
                 </div>
               ))
             )}

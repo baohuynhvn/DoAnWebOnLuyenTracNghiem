@@ -42,7 +42,7 @@ const CourseView = () => {
   if (loading) return <div style={{ textAlign: 'center', marginTop: '50px' }}>Đang tải lộ trình...</div>;
   if (!course) return <div style={{ textAlign: 'center', marginTop: '50px' }}>Không tìm thấy Khoá học!</div>;
 
-  const isEnrolled = user && course.studentsEnrolled.includes(user._id);
+  const isEnrolled = user && (course.studentsEnrolled || []).includes(user._id);
 
   return (
     <div className="container" style={{ marginTop: '40px', marginBottom: '80px', maxWidth: '900px' }}>
@@ -62,7 +62,7 @@ const CourseView = () => {
                 🎉 Bạn đã tham gia khoá học này
              </div>
            )}
-           <span style={{ color: 'var(--text-muted)' }}>{course.studentsEnrolled.length} học viên theo học</span>
+           <span style={{ color: 'var(--text-muted)' }}>{(course.studentsEnrolled || []).length} học viên theo học</span>
         </div>
       </div>
 

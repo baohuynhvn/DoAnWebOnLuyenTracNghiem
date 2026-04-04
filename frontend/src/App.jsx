@@ -18,6 +18,9 @@ import QuizEditor from './pages/Admin/QuizEditor';
 import FlashcardEditor from './pages/Admin/FlashcardEditor';
 import CourseEditor from './pages/Admin/CourseEditor';
 import AchievementEditor from './pages/Admin/AchievementEditor';
+import QuizQuestionManager from './pages/Admin/QuizQuestionManager';
+import CourseManager from './pages/Admin/CourseManager';
+import AchievementManager from './pages/Admin/AchievementManager';
 
 import CourseList from './pages/Course/CourseList';
 import CourseView from './pages/Course/CourseView';
@@ -115,6 +118,9 @@ function App() {
                 <Route path="/admin/flashcard-editor/:paramDeckId" element={<FlashcardEditor />} />
                 <Route path="/admin/course-editor" element={<CourseEditor />} />
                 <Route path="/admin/achievement-editor" element={<AchievementEditor />} />
+                <Route path="/admin/quiz/:quizId/questions" element={<QuizQuestionManager />} />
+                <Route path="/admin/course/:courseId" element={<CourseManager />} />
+                <Route path="/admin/achievement/:achId" element={<AchievementManager />} />
               </Routes>
             </main>
           </div>
