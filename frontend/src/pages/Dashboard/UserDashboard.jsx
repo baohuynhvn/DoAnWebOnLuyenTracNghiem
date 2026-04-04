@@ -10,6 +10,7 @@ const UserDashboard = () => {
   const [reviews, setReviews] = useState([]);
   const [profileData, setProfileData] = useState(null);
   const [achievements, setAchievements] = useState([]);
+  const [leaderboard, setLeaderboard] = useState([]);
   const [loadingAttempts, setLoadingAttempts] = useState(true);
 
   useEffect(() => {
@@ -27,15 +28,17 @@ const UserDashboard = () => {
         const config = { headers: { Authorization: `Bearer ${user.token}` } };
         
         // Fetch profile mới nhất + attempts + reviews
-        const [profileRes, attRes, revRes, achRes] = await Promise.all([
+        const [profileRes, attRes, revRes, achRes, lbRes] = await Promise.all([
           axios.get(`${import.meta.env.VITE_API_URL}/users/profile`, config),
           axios.get(`${import.meta.env.VITE_API_URL}/attempts`, config),
           axios.get(`${import.meta.env.VITE_API_URL}/reviews/mine`, config).catch(() => ({ data: [] })),
-          axios.get(`${import.meta.env.VITE_API_URL}/achievements`)
+          axios.get(`${import.meta.env.VITE_API_URL}/achievements`),
+          axios.get(`${import.meta.env.VITE_API_URL}/users/leaderboard`).catch(() => ({ data: [] }))
         ]);
         setProfileData({ ...profileRes.data, token: user.token });
         setAttempts(attRes.data);
         setReviews(revRes.data);
+        setLeaderboard(lbRes.data);
 
         // Tự động kiểm tra & cấp danh hiệu
         await axios.post(`${import.meta.env.VITE_API_URL}/achievements/check`, {}, config).catch(() => {});
@@ -67,11 +70,50 @@ const UserDashboard = () => {
           <p style={{ color: 'var(--text-muted)' }}>Email: <span style={{ color: 'white' }}>{displayUser.email}</span></p>
           <p style={{ color: 'var(--text-muted)' }}>Quyền hạn: <span style={{ color: 'var(--primary-color)', fontWeight: 'bold', textTransform: 'capitalize' }}>{displayUser.role}</span></p>
           <p style={{ color: 'var(--text-muted)' }}>Cấp độ: <span style={{ color: 'white', fontWeight: 'bold' }}>{displayUser.level || 1}</span></p>
-          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Trophy size={18} color="#fbbf24" />
-            <span style={{ color: 'var(--text-muted)' }}>Danh hiệu đạt được: </span>
-            <span style={{ color: '#fbbf24', fontWeight: 'bold', fontSize: '1.1rem' }}>{achievements.filter(a => a.earnedByUsers?.some(e => e.userId === displayUser._id)).length}</span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>/ {achievements.length}</span>
+          {(() => {
+            const rank = leaderboard.findIndex(u => u._id === displayUser._id);
+            return rank !== -1 ? (
+              <p style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                Xếp hạng: <span style={{ color: rank === 0 ? '#fbbf24' : rank === 1 ? '#c0c0c0' : rank === 2 ? '#cd7f32' : '#22c55e', fontWeight: 'bold', fontSize: '1.1rem' }}>
+                  {rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : '🏅'} Top {rank + 1}
+                </span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/ {leaderboard.length} người</span>
+              </p>
+            ) : null;
+          })()}
+          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+              <Trophy size={18} color="#fbbf24" />
+              <span style={{ color: 'var(--text-muted)' }}>Danh hiệu đạt được: </span>
+              <span style={{ color: '#fbbf24', fontWeight: 'bold', fontSize: '1.1rem' }}>{achievements.filter(a => a.earnedByUsers?.some(e => e.userId === displayUser._id)).length}</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>/ {achievements.length}</span>
+            </div>
+            {/* Danh sách huy hiệu đã đạt */}
+            {achievements.filter(a => a.earnedByUsers?.some(e => e.userId === displayUser._id)).length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {achievements
+                  .filter(a => a.earnedByUsers?.some(e => e.userId === displayUser._id))
+                  .map(a => (
+                    <div key={a._id} style={{
+                      display: 'flex', alignItems: 'center', gap: '6px',
+                      padding: '6px 12px', borderRadius: '20px',
+                      background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.3)',
+                      fontSize: '0.85rem'
+                    }}>
+                      {a.iconUrl ? (
+                        <img
+                          src={a.iconUrl.startsWith('/uploads') ? `${import.meta.env.VITE_API_URL?.replace('/api', '')}${a.iconUrl}` : a.iconUrl}
+                          alt={a.name} style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover' }}
+                        />
+                      ) : (
+                        <Award size={14} color="#fbbf24" />
+                      )}
+                      <span style={{ color: '#fbbf24', fontWeight: '500' }}>{a.name}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            )}
           </div>
         </div>
         
