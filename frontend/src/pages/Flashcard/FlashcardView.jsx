@@ -102,6 +102,7 @@ const FlashcardView = () => {
   if (!deckData || !deckData.cards.length) return <div style={{ textAlign: 'center', marginTop: '50px' }}>Bộ bài này chưa có thẻ nào.</div>;
 
   const currentCard = deckData.cards[currentCardIdx];
+  if (!currentCard) return <div style={{ textAlign: 'center', marginTop: '50px' }}>🎉 Đã hoàn thành bộ thẻ!</div>;
 
   return (
     <div className="container" style={{ marginTop: '40px', marginBottom: '60px', maxWidth: '800px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
