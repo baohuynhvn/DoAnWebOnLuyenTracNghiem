@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import axios from 'axios';
-import { PlusCircle, Layers, CheckSquare, Trash2, RefreshCw, Edit, BookOpen, Award, Save, X, Image as ImageIcon } from 'lucide-react';
+import { PlusCircle, Layers, CheckSquare, Trash2, RefreshCw, Edit, BookOpen, Award, Save, X, Image as ImageIcon, Users } from 'lucide-react';
 
 const AdminPanel = () => {
   const { user } = useContext(AuthContext);
@@ -234,6 +234,15 @@ const AdminPanel = () => {
           <p style={{ color: 'var(--text-muted)', margin: '10px 0 20px 0' }}>Tạo huy hiệu (Achievement) khen thưởng người chơi trên Bảng Xếp Hạng.</p>
           <Link to="/admin/achievement-editor" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: 'linear-gradient(45deg, #fbbf24, #f59e0b)', textDecoration: 'none', color: '#000', fontWeight: 'bold' }}>
             <PlusCircle size={18} /> Tạo Nhãn Huy Hiệu
+          </Link>
+        </div>
+
+        <div className="glass-panel" style={{ padding: '30px', textAlign: 'center' }}>
+          <Users size={48} style={{ color: '#06b6d4', marginBottom: '15px' }} />
+          <h3>Quản Lý Tài Khoản</h3>
+          <p style={{ color: 'var(--text-muted)', margin: '10px 0 20px 0' }}>Xem, khoá hoặc xoá tài khoản người dùng trên hệ thống.</p>
+          <Link to="/admin/users" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: 'linear-gradient(45deg, #06b6d4, #0891b2)', textDecoration: 'none' }}>
+            <Users size={18} /> Quản Lý Users
           </Link>
         </div>
       </div>

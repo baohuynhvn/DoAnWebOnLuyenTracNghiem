@@ -21,6 +21,7 @@ import AchievementEditor from './pages/Admin/AchievementEditor';
 import QuizQuestionManager from './pages/Admin/QuizQuestionManager';
 import CourseManager from './pages/Admin/CourseManager';
 import AchievementManager from './pages/Admin/AchievementManager';
+import UserManager from './pages/Admin/UserManager';
 
 import CourseList from './pages/Course/CourseList';
 import CourseView from './pages/Course/CourseView';
@@ -121,6 +122,7 @@ function App() {
                 <Route path="/admin/quiz/:quizId/questions" element={<QuizQuestionManager />} />
                 <Route path="/admin/course/:courseId" element={<CourseManager />} />
                 <Route path="/admin/achievement/:achId" element={<AchievementManager />} />
+                <Route path="/admin/users" element={<UserManager />} />
               </Routes>
             </main>
           </div>
